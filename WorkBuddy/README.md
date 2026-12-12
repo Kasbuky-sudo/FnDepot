@@ -6,10 +6,10 @@
 - **开发者**：腾讯科技（深圳）有限公司（WorkBuddy，专有软件）
 - **飞牛移植 / 打包 / 发布**：[Kasbuky-sudo](https://github.com/Kasbuky-sudo)
 - **同时支持 x86_64 与 arm64**，两个独立安装包；原生模块按架构提供 linux-x64 / linux-arm64
-- 原生 Node.js 运行，复用应用中心 **Node.js v22**（`nodejs_v22`，manifest 里声明了 `install_dep_apps`，安装时作为前置依赖自动装上）
-- 端口 **28471**，桌面图标页内（iframe）打开
+- **自带官方 Node.js v22.22.2**，不再依赖应用中心的 `nodejs_v22`，安装即用
+- 端口 **28471**，桌面图标页内（iframe）打开；统一网关前缀 `/app/icu.anlanas.workbuddy`，局域网备用直连 `http://<NAS IP>:28471/<令牌>`
 - 登录态与工作区保存在 NAS 上，升级 / 重装后保留
-- 安装向导设置**访问令牌**；桌面入口自动携带（`/<令牌>`），局域网内其他设备没有令牌无法使用
+- 安装向导设置**访问令牌**（完整路径 `/app/icu.anlanas.workbuddy/<令牌>`），桌面入口自动携带，局域网内其他设备没有令牌无法使用
 
 ## 功能
 
@@ -21,13 +21,14 @@
 
 ## 安装与依赖
 
-1. 在飞牛应用中心确认应用商店可用（本应用依赖 **Node.js v22**，应用中心会按 `install_dep_apps` 自动安装 / 启用）；
-2. 从 [Releases](https://github.com/Kasbuky-sudo/FnDepot/releases/tag/WorkBuddy-v5.6.2.4) 按设备架构下载 `workbuddy-5.6.2.4-x86.fpk`（x86_64）或 `workbuddy-5.6.2.4-arm64.fpk`（arm64）；
-3. 应用中心 → 手动安装 → 选择 fpk；
-4. 安装时填写「访问令牌」（8-64 位字母、数字、下划线或中划线）；
-5. 安装完成后从桌面图标打开。
+1. 从 [Releases](https://github.com/Kasbuky-sudo/FnDepot/releases/tag/WorkBuddy-v5.11.8) 按设备架构下载 `workbuddy-5.11.8-x86.fpk`（x86_64）或 `workbuddy-5.11.8-arm64.fpk`（arm64）；
+2. 应用中心 → 手动安装 → 选择 fpk（本版自带 Node.js 22，无需先装 nodejs_v22）；
+3. 安装向导填写「完整访问路径」`/app/icu.anlanas.workbuddy/<令牌>`（末尾令牌 8-64 位字母、数字、下划线或中划线）；
+4. 安装完成后从桌面图标打开；局域网备用直连 `http://<NAS IP>:28471/<令牌>`。
 
 > 支持 x86_64 与 arm64 设备；请按设备架构选择对应 fpk，不能混装。
+>
+> **从 5.6.2.x 升级**：本版包名改为 `icu.anlanas.workbuddy`，数据目录随包名变化，旧版的登录态 / 会话 / 工作区不会自动迁移，需重新登录；请先卸载旧包再安装本版（旧版卸载时的「保留数据」只对同包名重装有效）。
 >
 > 想让 FnDepot 显示「可更新」并接收后续版本提示，请通过 FnDepot 安装或覆盖安装本应用；直接手动安装的 fpk 会被 FnDepot 视为「本地应用」，按 FnDepot 的规则不提供更新入口。
 >
@@ -35,8 +36,8 @@
 
 ## 访问令牌
 
-- 安装向导里的令牌会自动写进入口路径，平时无需手动输入。
-- 想更换：应用中心 → 已安装 → WorkBuddy → 应用设置 → 修改「访问令牌」→ 重启应用。
+- 安装向导填写完整路径 `/app/icu.anlanas.workbuddy/<令牌>`，会自动写进入口路径，平时无需手动输入。
+- 想更换：应用中心 → 已安装 → WorkBuddy → 应用设置 → 重新保存「完整访问路径」（建议沿用原令牌；若更换令牌需重启应用）。
 - 令牌只保护入口与 WebSocket；请勿把带令牌的完整链接发给不可信的人。
 
 ## 登录
@@ -53,25 +54,26 @@
 
 ## 已知限制
 
-- **双架构**：x86_64 与 arm64 分别打包；ARM 包内 `better-sqlite3`、`node-pty`、`@tencent/qimei-node`、腾讯文档引擎等均为 aarch64。
+- **双架构**：x86_64 与 arm64 分别打包；ARM 包内 `node-pty`、`@tencent/qimei-node`、腾讯文档引擎等原生模块均为 aarch64（5.11.8 起 daemon 使用 Node 内置 `node:sqlite`，不再有 better-sqlite3）。
 - 依赖桌面 Chromium 的功能（如浏览器自动化 / Computer Use、本地模型管理等）在纯 NAS 环境下不可用或受限。
 - 首次启动与登录需要外网；内网离线环境只能打开界面，无法完成账号登录。
 - 应用更新仍通过 FnDepot / fpk 升级，不走 WorkBuddy 桌面版自动更新。
 
-## 本版修复（5.6.2.4）
+## 本版更新（5.11.8）
 
-- 修复启动脚本进程存活误判：`cmd/main` 的 `pid_alive` 原来用 shell `case` glob 匹配 ERE（含 `?`、`|`、`()`、`[.]`），永远匹配不上，导致启动后先打印 `process exited before listening`，应用中心随后把仍在运行的服务收掉。现改为 `grep -Eq` 正确走正则；启动日志正常出现 `started, port 28471 listening`，daemon ready，端口 28471 正常监听。
-- 修复 MCP / `sheetagent` 未连接：NAS 版没有 Electron 主进程，daemon 之前以 `connect-only` 等待一个永远不会被拉起的 `sandbox-center`。本版让 daemon 自行拉起 `sandbox-center`（`spawn-if-missing`）、补齐 `executablePath`，并统一 daemon 与 `sandbox-cli` 的 socket 地址；`editor_sdk` 沙盒恢复，`connector-proxy` / `agent-mail` / `genie-baas` / `weixinpay` / `sheetagent` 全部 connected。
-- 修复 `restart` 停不掉 daemon：`cmd/main` 按真实路径匹配 adapter/daemon，并清理 `editor_sdk` / `sandbox-center` / `sandbox-cli` 孤儿进程。
-- 启动时继续 chown 应用数据目录，自动修复 `security/<uid>` 被其他用户占用导致的“建安全目录失败 / Operation not permitted”。
-- 保留 5.6.2.2 的设备在线与发送修复：`extensions:activateByEvent('onStartup')`、`__wbInvoke` 全参数转发、会话事件订阅聚合、工作空间相对路径解析、只把 LISTEN 当监听。
-- 应用内核仍为 WorkBuddy 5.6.2；本版本号是飞牛打包修订版。
+- 应用内核升级到腾讯官方 WorkBuddy 5.11.8.45417984；包名改为 `icu.anlanas.workbuddy`，数据目录随包名变化，从 5.6.2.x 升级需重新登录并重新配置授权目录。
+- 自带官方 Node.js v22.22.2，不再依赖应用中心 `nodejs_v22`；daemon 改用 Node 内置 `node:sqlite`，不再需要 better-sqlite3。
+- 网关前缀改为 `/app/icu.anlanas.workbuddy`（符合官方 `/app/{appname}` 规范）；适配层同时兼容旧前缀 `/app/workbuddy`，升级后如桌面入口未更新，在应用设置重新保存完整访问路径并沿用原令牌。
+- 补齐 `wizard/upgrade` 与 `cmd/config_init`；适配 5.11.x 分帧协议与 `extensions:startupFinished`，Edge Sync 等常驻扩展正常启动，NAS 实例可在手机端显示在线。
+- sandbox-center 按需拉起（`wb-sandbox-cli` shim）；内置扩展 UI 资源（agent-mail / ima / community / edge-sync）由适配层本地代理。
+- 本地模型部署明确返回不支持，云端与自定义模型配置不受影响；微云 OAuth 回调失败日志脱敏。
 
 ## 包信息
 
-- Release：[WorkBuddy-v5.6.2.4](https://github.com/Kasbuky-sudo/FnDepot/releases/tag/WorkBuddy-v5.6.2.4)
-- x86_64：`workbuddy-5.6.2.4-x86.fpk`，257,172,200 bytes（约 246 MiB），SHA-256 `a049049f194a6a40290fa1ca9987e306bdbed7dd85449e5b7fd8f577e0b34103`
-- arm64：`workbuddy-5.6.2.4-arm64.fpk`，252,656,058 bytes（约 241 MiB），SHA-256 `2c15037f1bcb9786974419252a9f363498394cb224dcd17a2b1b74d9bb47a92d`
+- Release：[WorkBuddy-v5.11.8](https://github.com/Kasbuky-sudo/FnDepot/releases/tag/WorkBuddy-v5.11.8)
+- x86_64：`workbuddy-5.11.8-x86.fpk`，346,291,797 bytes（约 330 MiB），SHA-256 `8822ada217dab49aa9e0c1263689c6081dd18810457812f6c229835ffaa72a22`
+- arm64：`workbuddy-5.11.8-arm64.fpk`，339,641,789 bytes（约 324 MiB），SHA-256 `8f9a07bbf699459a69739826b15fd19e60562bf29bd16c3654072bbe65a550ad`
+- 本版为未签名打包（应用源分发）；安装时如出现签名相关提示属预期，完整性以上方 SHA-256 为准。
 
 ## 致谢
 
