@@ -386,14 +386,14 @@
           "packages": {
             "x86": {
               "download_url": "https://github.com/Kasbuky-sudo/FnDepot/releases/download/WorkBuddy-v5.11.8/workbuddy-5.11.8-x86.fpk",
-              "sha256": "8822ada217dab49aa9e0c1263689c6081dd18810457812f6c229835ffaa72a22",
-              "size": 346291797,
+              "sha256": "da27a21006b2ceeb8f863b5013d505dd2ae7296c35b50f6f73fb2f7a9284f9de",
+              "size": 346298196,
               "updated_at": "2026-12-13T01:00:00+08:00"
             },
             "arm": {
               "download_url": "https://github.com/Kasbuky-sudo/FnDepot/releases/download/WorkBuddy-v5.11.8/workbuddy-5.11.8-arm64.fpk",
-              "sha256": "8f9a07bbf699459a69739826b15fd19e60562bf29bd16c3654072bbe65a550ad",
-              "size": 339641789,
+              "sha256": "12d6f83344419b76225132abb0cb8c235924416f9c10f06894cceb8988d8ff60",
+              "size": 339634825,
               "updated_at": "2026-12-13T01:00:00+08:00"
             }
           }

@@ -71,8 +71,8 @@
 ## 包信息
 
 - Release：[WorkBuddy-v5.11.8](https://github.com/Kasbuky-sudo/FnDepot/releases/tag/WorkBuddy-v5.11.8)
-- x86_64：`workbuddy-5.11.8-x86.fpk`，346,291,797 bytes（约 330 MiB），SHA-256 `8822ada217dab49aa9e0c1263689c6081dd18810457812f6c229835ffaa72a22`
-- arm64：`workbuddy-5.11.8-arm64.fpk`，339,641,789 bytes（约 324 MiB），SHA-256 `8f9a07bbf699459a69739826b15fd19e60562bf29bd16c3654072bbe65a550ad`
+- x86_64：`workbuddy-5.11.8-x86.fpk`，346,298,196 bytes（约 330 MiB），SHA-256 `da27a21006b2ceeb8f863b5013d505dd2ae7296c35b50f6f73fb2f7a9284f9de`
+- arm64：`workbuddy-5.11.8-arm64.fpk`，339,634,825 bytes（约 324 MiB），SHA-256 `12d6f83344419b76225132abb0cb8c235924416f9c10f06894cceb8988d8ff60`
 - 本版为未签名打包（应用源分发）；安装时如出现签名相关提示属预期，完整性以上方 SHA-256 为准。
 
 ## 致谢
